@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whiteboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Whiteboard</h1>
+
+    <div class="toolbar">
+
+        <label>Cor do Traço:</label>
+        <input type="color" id="colorPicker" value="#ffffff">
+
+        <label>Espessura:</label>
+        <input type="number" id="thickness" value="3" min="1" max="30">
+
+        <button id="drawBtn">Desenhar</button>
+        <button id="eraseBtn">Borracha</button>
+        <button id="clearBtn">Limpar</button>
+
+        <label>Cor do Fundo:</label>
+        <input type="color" id="bgColorPicker" value="#000000">
+
+        <button id="saveBtn">Salvar como PNG</button>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="whiteboard" width="6000" height="4000"></canvas>
+    </div>
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: #f3f3f3;
+    font-family: Arial, sans-serif;
+}
+
+h1 {
+    text-align: center;
+    padding: 12px;
+    background: #003366;
+    color: white;
+    margin: 0;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    background: #ddd;
+    padding: 12px;
+}
+
+.toolbar label {
+    font-weight: bold;
+}
+
+.canvas-container {
+    width: 100%;
+    height: 80vh;
+    overflow: scroll;
+    border-top: 3px solid #003366;
+}
+
+canvas {
+    display: block;
+    background-color: #000000; /* fundo inicial preto */
+    cursor: crosshair;
+}
+
+    <script src="script.js"></script>
+
+  const canvas = document.getElementById("whiteboard");
+const ctx = canvas.getContext("2d");
+
+let drawing = false;
+let erasing = false;
+let strokeColor = document.getElementById("colorPicker").value;
+let thickness = parseInt(document.getElementById("thickness").value);
+
+// =======================
+// DESENHO
+// =======================
+canvas.addEventListener("mousedown", e => {
+    drawing = true;
+    ctx.beginPath();
+    ctx.moveTo(e.offsetX, e.offsetY);
+});
+
+canvas.addEventListener("mousemove", e => {
+    if (!drawing) return;
+
+    if (erasing) {
+        ctx.clearRect(
+            e.offsetX - thickness / 2,
+            e.offsetY - thickness / 2,
+            thickness,
+            thickness
+        );
+    } else {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = thickness;
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+    }
+});
+
+canvas.addEventListener("mouseup", () => drawing = false);
+canvas.addEventListener("mouseout", () => drawing = false);
+
+// =======================
+// CONTROLES
+// =======================
+
+// Cor do traço
+document.getElementById("colorPicker").addEventListener("change", e => {
+    strokeColor = e.target.value;
+});
+
+// Espessura
+document.getElementById("thickness").addEventListener("change", e => {
+    thickness = parseInt(e.target.value);
+});
+
+// Borracha
+document.getElementById("eraseBtn").addEventListener("click", () => {
+    erasing = true;
+});
+
+// Lápis
+document.getElementById("drawBtn").addEventListener("click", () => {
+    erasing = false;
+});
+
+// Limpar quadro
+document.getElementById("clearBtn").addEventListener("click", () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+});
+
+// =======================
+// COR DO FUNDO DO QUADRO
+// =======================
+document.getElementById("bgColorPicker").addEventListener("change", e => {
+    canvas.style.backgroundColor = e.target.value;
+});
+
+// =======================
+// SALVAR COMO IMAGEM
+// =======================
+document.getElementById("saveBtn").addEventListener("click", () => {
+    const link = document.createElement("a");
+    link.download = "whiteboard.png";
+    link.href = canvas.toDataURL();
+    link.click();
+});
+
+</body>
+</html>
